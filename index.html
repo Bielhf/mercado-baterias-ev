@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercado de baterias para veículos elétricos, verbete</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1c1b19;
+    --soft:#4a4845;
+    --faint:#73706b;
+    --paper:#ffffff;
+    --cream:#f7f5f1;
+    --rule:#dcd8d0;
+    --accent:#1f4e6b;
+    --accent-soft:#e7eef3;
+    --red:#9b2c2c;
+    --serif:'Iowan Old Style','Palatino Linotype','Palatino','Book Antiqua',Georgia,'Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--serif);font-size:18px;line-height:1.64;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* small uppercase chrome labels (only place sans is used) */
+  .lbl-sans{font-family:var(--sans)}
+
+  .topbar{border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:50}
+  .topbar .inner{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px}
+  .mark{font-family:var(--sans);font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--accent);text-transform:uppercase}
+  .mark span{color:var(--faint);font-weight:600}
+  .topbar .crumb{font-family:var(--sans);font-size:12px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-left:auto}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .layout{display:grid;grid-template-columns:230px 1fr 300px;gap:46px;align-items:start}
+
+  header.entry{padding:40px 0 26px;border-bottom:3px double var(--rule);grid-column:1 / -1}
+  .kicker{font-family:var(--sans);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:14px}
+  h1.title{font-size:46px;line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+  .dek{font-size:20.5px;color:var(--soft);max-width:780px;margin:0;font-style:italic}
+  .meta{font-size:14.5px;color:var(--faint);margin-top:20px;display:flex;flex-wrap:wrap;gap:6px 22px}
+  .meta b{color:var(--soft);font-weight:700}
+
+  nav.toc{position:sticky;top:74px;font-family:var(--sans);font-size:13.5px;line-height:1.5}
+  nav.toc .lbl{text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--faint);font-weight:700;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+  nav.toc li{counter-increment:t;margin:0 0 9px}
+  nav.toc a{color:var(--soft);display:block;padding-left:26px;position:relative}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;color:var(--faint);font-variant-numeric:tabular-nums;font-size:11px;top:1px}
+  nav.toc a:hover{color:var(--accent);text-decoration:none}
+
+  main{min-width:0}
+  section{padding:34px 0;border-bottom:1px solid var(--rule)}
+  section:last-of-type{border-bottom:none}
+  h2{font-size:28px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em;scroll-margin-top:80px}
+  h2 .num{font-family:var(--sans);font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em;display:block;margin-bottom:6px}
+  h3{font-size:19.5px;font-weight:700;margin:26px 0 4px}
+  p{margin:0 0 16px}
+  .lead{font-size:20px;line-height:1.62}
+  .lead .term{font-weight:700}
+  .dropcap::first-letter{font-size:62px;line-height:.8;float:left;font-weight:700;padding:8px 10px 0 0;color:var(--accent)}
+  strong{font-weight:700}
+  em{font-style:italic}
+
+  aside.rail{position:sticky;top:74px}
+  .factbox{background:var(--cream);border:1px solid var(--rule);border-top:3px solid var(--accent);padding:20px 20px 10px}
+  .factbox h4{font-family:var(--sans);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;font-weight:800}
+  .factbox dl{margin:0}
+  .factbox dt{font-family:var(--sans);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-top:14px}
+  .factbox dd{margin:2px 0 0;font-size:15.5px;color:var(--ink)}
+  .factbox dd b{font-weight:700}
+  .factbox .big{font-size:30px;font-weight:700;color:var(--accent);line-height:1.1}
+
+  figure{margin:24px 0;border:1px solid var(--rule);background:var(--paper)}
+  figure .chartwrap{padding:18px 16px 8px;position:relative;height:340px}
+  figure .chartwrap.tall{height:400px}
+  figcaption{font-size:15px;font-style:italic;color:var(--faint);padding:13px 16px;border-top:1px solid var(--rule);background:var(--cream);line-height:1.5}
+  figcaption b{color:var(--soft);font-weight:700;font-style:normal}
+
+  .pull{font-size:23px;line-height:1.42;font-style:italic;color:var(--accent);border-left:3px solid var(--accent);padding:4px 0 4px 22px;margin:26px 0}
+
+  ul.clean{margin:0 0 16px;padding-left:22px}
+  ul.clean li{margin:0 0 10px}
+  ul.clean li b{font-weight:700}
+
+  table.data{width:100%;border-collapse:collapse;font-size:15px;margin:22px 0}
+  table.data caption{font-family:var(--sans);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700;padding-bottom:8px}
+  table.data th,table.data td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule)}
+  table.data thead th{font-family:var(--sans);border-bottom:2px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:700}
+  table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabular-nums}
+  table.data tbody tr:hover{background:var(--cream)}
+
+  .calc{background:var(--cream);border:1px solid var(--rule);border-top:3px solid var(--red);padding:22px 24px;margin:26px 0}
+  .calc h4{font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:0 0 4px;font-weight:800}
+  .calc .sub{font-size:15px;color:var(--soft);margin:0 0 18px;font-style:italic}
+  .calc .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px}
+  .calc .field label{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--soft);display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.04em}
+  .calc .field label .v{color:var(--accent);font-size:13.5px}
+  .calc input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--red)}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+  .presets button{font-family:var(--sans);font-size:12px;border:1px solid var(--rule);background:var(--paper);color:var(--soft);padding:6px 11px;border-radius:2px;cursor:pointer;font-weight:600}
+  .presets button:hover{border-color:var(--accent);color:var(--accent)}
+  .calc .out{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:20px;border-top:1px solid var(--rule);padding-top:18px}
+  .calc .out .cell .n{font-size:30px;font-weight:700;color:var(--ink);line-height:1.05}
+  .calc .out .cell .n.accent{color:var(--red)}
+  .calc .out .cell .c{font-family:var(--sans);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700;margin-top:6px}
+  .barwrap{height:14px;background:#e4e0d8;border-radius:2px;overflow:hidden;margin-top:16px;position:relative}
+  .barwrap .fill{height:100%;background:var(--red);width:28%;transition:width .25s ease}
+  .barwrap .lab{position:absolute;right:8px;top:-1px;font-family:var(--sans);font-size:10px;color:#fff;font-weight:700;line-height:16px}
+
+  .sources{font-size:14px;color:var(--soft);line-height:1.55}
+  .sources ol{padding-left:22px;margin:10px 0 0}
+  .sources li{margin:0 0 9px}
+  .disclaimer{font-size:13.5px;color:var(--faint);background:var(--cream);border:1px solid var(--rule);padding:14px 16px;margin-top:22px;font-style:italic}
+
+  footer.pg{padding:30px 0 60px;text-align:center;font-family:var(--sans);font-size:12px;color:var(--faint)}
+
+  @media(max-width:1000px){
+    .layout{grid-template-columns:1fr}
+    nav.toc,aside.rail{position:static}
+    nav.toc{order:-1;margin-bottom:10px}
+    aside.rail{margin-top:30px}
+  }
+  @media(max-width:560px){
+    body{font-size:17px}
+    h1.title{font-size:33px}
+    .dek{font-size:18px}
+    .calc .ctrls{grid-template-columns:1fr}
+    .calc .out{grid-template-columns:1fr;gap:18px}
+    .wrap{padding:0 16px}
+    figure .chartwrap{height:300px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <span class="mark">Enciclopédia <span>· Economia &amp; Tecnologia</span></span>
+    <span class="crumb">Indústria automotiva › Eletrificação › Baterias</span>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="layout">
+
+  <header class="entry">
+    <div class="kicker">Verbete · Mercado &amp; Tecnologia</div>
+    <h1 class="title">Mercado de baterias para veículos elétricos</h1>
+    <p class="dek">A bateria de íon-lítio é o componente mais caro e estratégico de um carro elétrico. Em quinze anos seu preço caiu mais de 90%, redesenhando a economia do automóvel e, no caminho, deixando de ser o fator dominante do custo.</p>
+    <div class="meta">
+      <span><b>Unidade de referência:</b> dólar por quilowatt-hora (US$/kWh)</span>
+      <span><b>Atualizado em:</b> junho de 2026</span>
+      <span><b>Fontes primárias:</b> BloombergNEF, IEA, SNE Research, Goldman Sachs</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Índice">
+    <p class="lbl">Conteúdo</p>
+    <ol>
+      <li><a href="#resumo">Resumo</a></li>
+      <li><a href="#uso">Para que serve a bateria</a></li>
+      <li><a href="#estrutura">Custo e a cadeia chinesa</a></li>
+      <li><a href="#quimica">Químicas: LFP, NMC e sódio</a></li>
+      <li><a href="#materiais">Matérias-primas e o piso de 2026</a></li>
+      <li><a href="#evolucao">Evolução dos preços</a></li>
+      <li><a href="#players">Os fabricantes</a></li>
+      <li><a href="#drivers">O que move os preços</a></li>
+      <li><a href="#peso">Quanto a bateria pesa no carro</a></li>
+      <li><a href="#tipos">Tipos de eletrificação e durabilidade</a></li>
+      <li><a href="#projecoes">Projeções e síntese</a></li>
+      <li><a href="#fontes">Notas e fontes</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <section id="resumo">
+      <p class="lead dropcap"><span class="term">A bateria de tração</span> é o conjunto recarregável de células de íon-lítio que armazena a energia de um veículo elétrico (VE). Seu custo, medido em <strong>dólares por quilowatt-hora (US$/kWh)</strong> de capacidade, é a variável que mais influenciou a viabilidade econômica da eletrificação. O preço médio global de um pacote (<em>pack</em>) caiu de cerca de <strong>US$ 1.160/kWh em 2010</strong> para um recorde de <strong>US$ 108/kWh em 2025</strong>, uma queda superior a 90% em termos reais, equivalente a uma curva de aprendizado de aproximadamente 18% a cada duplicação do volume acumulado de produção.</p>
+      <p>O mercado é hoje dominado por fabricantes asiáticos, com a chinesa <strong>CATL</strong> e a também chinesa <strong>BYD</strong> respondendo sozinhas por mais da metade da capacidade instalada mundial. A combinação de excesso de capacidade industrial, concorrência acirrada na China e a migração para a química mais barata de <strong>fosfato de ferro-lítio (LFP)</strong> derrubou os preços mesmo em anos de alta nos metais. À medida que a bateria barateia, ela perde participação relativa no custo total do carro, de cerca de um terço em 2023 para perto de 28% em 2024, com projeção de 19% em 2030.</p>
+      <p>Duas qualificações são centrais, e ambas vêm de dados recentes. Primeira, o efeito de novos cortes sobre o preço do carro é <strong>decrescente</strong>: a bateria já representa apenas 14% a 17% do preço nos segmentos médios, embora ainda pese 25% a 35% nos carros de entrada. Segunda, o piso de curto prazo é ditado pelos metais: o carbonato de lítio quase triplicou entre outubro de 2025 e maio de 2026, mostrando que a queda da bateria não é garantida ano a ano. Os anos de 2022 e de 2026 são os dois contraexemplos da série.</p>
+      <p class="pull">Cada novo corte de preço da bateria move cada vez menos o preço final do veículo, não porque deixou de cair, mas porque já caiu muito.</p>
+    </section>
+
+    <section id="uso">
+      <h2><span class="num">01</span>Para que serve a bateria e como o mercado se move</h2>
+      <p>Embora o carro elétrico seja o destino mais visível, a célula de íon-lítio é um produto de propósito amplo. A mesma fábrica que abastece montadoras também atende quatro grandes mercados finais, cujo equilíbrio de demanda molda os preços:</p>
+      <ul class="clean">
+        <li><b>Veículos elétricos de passeio (BEV e híbridos plug-in).</b> O maior bloco de demanda. Em 2025, pacotes para BEVs puros chegaram a US$ 99/kWh, abaixo da barreira simbólica dos US$ 100/kWh pelo segundo ano seguido.</li>
+        <li><b>Armazenamento estacionário (ESS).</b> Baterias de rede e residenciais. Em 2025, este segmento ultrapassou os veículos como o mais barato do mercado, caindo cerca de 45% no ano, para US$ 70/kWh, efeito da preferência por LFP, que prioriza custo sobre densidade de energia.</li>
+        <li><b>Veículos comerciais e pesados.</b> Ônibus, caminhões e vans urbanas, onde o custo por kWh pesa ainda mais por causa dos pacotes grandes.</li>
+        <li><b>Eletrônicos de consumo.</b> O mercado de origem da tecnologia, hoje uma fração pequena do volume total.</li>
+      </ul>
+      <p>A escala é a chave do mecanismo. A capacidade fabril mundial de baterias de íon-lítio superou <strong>4 TWh ao fim de 2025</strong>, alta de cerca de 30% em um ano, enquanto a demanda em baterias chegou a aproximadamente 1,2 TWh. Esse excesso de oferta, somado à frota global de VEs que já consome cerca de <strong>250 TWh de eletricidade por ano</strong>, perto de 1% da demanda elétrica mundial, explica por que o setor opera sob pressão constante de preços para baixo.</p>
+    </section>
+
+    <section id="estrutura">
+      <h2><span class="num">02</span>Custo de uma bateria e o controle chinês da cadeia</h2>
+      <p>Uma bateria de VE é montada em três níveis: a <strong>célula</strong>, a unidade eletroquímica básica, o <strong>módulo</strong>, conjunto de células, e o <strong>pacote</strong>, o sistema completo, com gestão térmica, eletrônica de controle (o BMS) e estrutura. As células representam cerca de <strong>78% do custo do pacote</strong>; os 22% restantes são estrutura, BMS, cabeamento e montagem.</p>
+      <p>Dentro da célula, o <strong>catodo</strong>, o eletrodo positivo feito dos metais mais caros, é o item dominante. É por isso que o preço de uma bateria está tão atrelado às cotações de lítio, níquel, cobalto e manganês, e por que oscilações desses metais atravessam diretamente para o preço final. Inovações de arquitetura reduziram o custo fora da célula: o <em>cell-to-pack</em> da CATL elimina o nível de módulo, e a Blade Battery da BYD usa células LFP em formato de lâmina com função estrutural.</p>
+      <figure>
+        <div class="chartwrap"><canvas id="costChart"></canvas></div>
+        <figcaption><b>Figura 1.</b> Composição aproximada do custo de um pacote de bateria de VE. As células respondem por cerca de 78% do total, e o catodo é o maior item isolado dentro da célula. Valores ilustrativos. Fontes: BloombergNEF, Argonne National Laboratory.</figcaption>
+      </figure>
+      <h3>A vantagem chinesa começa antes da fábrica de células</h3>
+      <p>A vantagem de custo da China não está só na montagem de células, está nos elos anteriores da cadeia. Em 2024, a China respondia por cerca de 65% do refino mundial de lítio, 70% a 95% do processamento de grafite usado no anodo, 98% do material de catodo LFP, mais de 90% do material de anodo e dois terços do catodo à base de níquel. Mesmo o lítio extraído na Austrália ou no Chile passa majoritariamente por refino chinês. A consequência é direta: uma fábrica de células instalada fora da China ainda compra material processado da China, o que limita quanto a produção local consegue de fato descolar do custo chinês no curto prazo.</p>
+    </section>
+
+    <section id="quimica">
+      <h2><span class="num">03</span>Químicas: LFP, NMC e o avanço do sódio</h2>
+      <p>A química do catodo define o trade-off central da indústria, custo contra densidade de energia, isto é, autonomia por quilo. Duas famílias dominam, e duas despontam:</p>
+      <ul class="clean">
+        <li><b>LFP (lítio, ferro e fosfato).</b> Sem níquel nem cobalto, é a opção barata e durável, com menor densidade. Em 2025, o pacote LFP médio custava <strong>US$ 81/kWh</strong>, cerca de 37% mais barato que o NMC. A China já atende cerca de três quartos de sua demanda com LFP; o Ocidente corre atrás.</li>
+        <li><b>NMC (níquel, manganês e cobalto).</b> Maior densidade e autonomia, porém mais cara, <strong>US$ 128/kWh</strong> em 2025, por depender de metais caros e voláteis. Predomina em veículos premium e de longa autonomia.</li>
+        <li><b>Sódio-íon.</b> Dispensa o lítio por completo. A CATL lançou a marca Naxtra em 2025 e iniciou produção em escala, com densidade de até 175 Wh/kg. Com o lítio caro, como em 2026, sua vantagem de custo sobre o LFP reaparece; com lítio barato, ela some. Funciona como um teto para o preço do lítio no longo prazo.</li>
+        <li><b>Estado sólido.</b> Fronteira de maior densidade e segurança, ainda em fase pré-comercial. A Toyota mira produção em massa entre 2027 e 2028; a entrada deve se dar por segmentos premium.</li>
+      </ul>
+      <figure>
+        <div class="chartwrap"><canvas id="chemChart"></canvas></div>
+        <figcaption><b>Figura 2.</b> Preço médio de pacote por química, região e segmento de uso em 2025 (US$/kWh). A diferença entre LFP e NMC e o desconto da China são os dois eixos que mais explicam a dispersão. América do Norte e Europa ficam 44% e 56% acima da China. Fonte: BloombergNEF, levantamento de dezembro de 2025.</figcaption>
+      </figure>
+    </section>
+
+    <section id="materiais">
+      <h2><span class="num">04</span>Matérias-primas e o piso de preço de 2026</h2>
+      <p>Historicamente, o preço da bateria seguia o dos metais. O ciclo recente rompeu essa lógica de forma instrutiva, e depois a reafirmou. O carbonato de lítio, insumo-chave do catodo, viveu uma montanha-russa: do pico de mais de US$ 60.000 por tonelada no fim de 2022, despencou para cerca de US$ 14.000 em 2024 e tocou o fundo perto de <strong>US$ 8.300 por tonelada em meados de 2025</strong>.</p>
+      <p>Em 2025, mesmo com os metais voltando a subir, o preço das baterias <strong>continuou caindo</strong>, sustentado pelo excesso de capacidade, pela guerra de preços entre fabricantes chineses e pela migração para o LFP. Mas a virada de 2026 mostrou o outro lado da moeda: entre outubro de 2025 e maio de 2026 o carbonato de lítio <strong>quase triplicou</strong>, voltando a níveis não vistos em quase três anos, puxado pela demanda de armazenamento estacionário, por controles de exportação e pelo fim do ciclo de excesso de oferta do metal. As células de armazenamento na China subiram mais de 20% no mesmo intervalo.</p>
+      <figure>
+        <div class="chartwrap"><canvas id="lithiumChart"></canvas></div>
+        <figcaption><b>Figura 3.</b> Preço do carbonato de lítio grau bateria (US$/tonelada, valores aproximados). A volatilidade extrema do insumo contrasta com a queda suave e contínua do preço das baterias, mas impõe um piso que se move com o ciclo dos metais. Fontes: USGS, Shanghai Metal Market, Trading Economics.</figcaption>
+      </figure>
+      <p>A implicação prática: a curva de longo prazo segue para baixo, graças ao aprendizado de manufatura, ao LFP e ao sódio, mas a matéria-prima impõe um piso. A bateria não cai de preço todos os anos, e 2022 e 2026 são os dois contraexemplos da série.</p>
+    </section>
+
+    <section id="evolucao">
+      <h2><span class="num">05</span>Evolução dos preços: quinze anos de queda</h2>
+      <p>A trajetória do preço médio do pacote é uma das curvas de aprendizado mais citadas da indústria moderna. De US$ 1.160/kWh em 2010, o valor caiu de forma quase ininterrupta até 2021. O ano de <strong>2022 trouxe a primeira alta da série</strong>, para US$ 161/kWh, causada pela disparada do lítio, que se multiplicou por cerca de seis entre 2021 e o pico de 2022. Foi uma exceção que durou pouco: em 2024, a maior queda desde 2017 levou o preço a US$ 115/kWh, e 2025 fechou em novo recorde de <strong>US$ 108/kWh</strong>.</p>
+      <figure>
+        <div class="chartwrap tall"><canvas id="priceChart"></canvas></div>
+        <figcaption><b>Figura 4.</b> Preço médio global de pacotes de íon-lítio, ponderado por volume (US$/kWh). O ponto de 2030 é a projeção da BloombergNEF. Observe a anomalia de 2022. Fonte: BloombergNEF, levantamentos anuais de 2010 a 2025.</figcaption>
+      </figure>
+      <p>A regra empírica por trás da curva: a cada duplicação do volume acumulado de produção, o preço cai cerca de 18%. Enquanto a demanda dobrar, há espaço para o preço continuar cedendo, ainda que cada queda percentual represente uma economia absoluta cada vez menor.</p>
+    </section>
+
+    <section id="players">
+      <h2><span class="num">06</span>Os fabricantes</h2>
+      <p>A fabricação de células é altamente concentrada e majoritariamente chinesa. Em 2025, a <strong>CATL</strong> detinha 39,2% do mercado global de baterias para VEs, e a <strong>BYD</strong> somava 16,4%. Juntas, ultrapassaram 55% de toda a capacidade instalada no ano. Os seis fabricantes chineses do top 10 somam perto de 70% do mercado.</p>
+      <figure>
+        <div class="chartwrap tall"><canvas id="shareChart"></canvas></div>
+        <figcaption><b>Figura 5.</b> Participação no mercado global de baterias para VEs em 2025 (% das instalações em GWh). O mercado total foi de 1.187 GWh, alta de 31,7% sobre 2024. Fonte: SNE Research, fevereiro de 2026.</figcaption>
+      </figure>
+      <ul class="clean">
+        <li><b>CATL.</b> Líder e ganhando participação, de 37,9% em 2024 para 39,2% em 2025. Fornece para Tesla, VW, BMW e Stellantis, e lidera as duas frentes de tecnologia de custo, o cell-to-pack e o sódio-íon.</li>
+        <li><b>BYD.</b> Única montadora verticalizada de ponta a ponta, da mineração ao veículo, o que lhe dá o menor custo estrutural do setor. É a segunda maior fabricante de células do mundo, fornecendo majoritariamente para si mesma, com a Blade Battery LFP como padrão.</li>
+        <li><b>Trio coreano (LG, SK On, Samsung SDI).</b> Soma cerca de 15% em 2025, em queda relativa. Construiu capacidade nos Estados Unidos dimensionada para uma demanda que os subsídios sustentavam; com o fim do crédito ao consumidor em setembro de 2025, opera com capacidade ociosa.</li>
+        <li><b>O caso Northvolt.</b> A aposta europeia em uma cadeia local independente faliu em março de 2025, após captar cerca de US$ 15 bilhões. A leitura é dura: a Europa não tem hoje nenhum fabricante local de células em escala competitiva, e segue dependente de asiáticos produzindo em solo europeu.</li>
+      </ul>
+      <p>A geografia reforça a concentração. Em 2025, a China respondeu por cerca de <strong>70% da produção de carros elétricos e por mais de 80% da produção de células</strong>. Essa dependência é hoje a principal questão geopolítica e de cadeia de suprimentos do setor, e a razão por trás das tarifas e dos incentivos à produção local nos Estados Unidos, na Europa e no Brasil.</p>
+    </section>
+
+    <section id="drivers">
+      <h2><span class="num">07</span>O que move os preços</h2>
+      <p>O preço de uma bateria é o resultado de seis forças que frequentemente puxam em direções opostas:</p>
+      <ul class="clean">
+        <li><b>Escala e capacidade.</b> A curva de aprendizado de cerca de 18% é o motor estrutural da queda, e o excesso de oferta de 2024 e 2025 a acelerou.</li>
+        <li><b>Mix de química.</b> A migração para LFP, e à frente para o sódio, baixa o preço médio mesmo sem nenhuma inovação adicional.</li>
+        <li><b>Matérias-primas.</b> Lítio, níquel e cobalto. São o maior componente de custo da célula, mas seu efeito vem sendo amortecido pela eficiência fabril, exceto em choques como 2022 e 2026.</li>
+        <li><b>Concorrência.</b> A guerra de preços entre fabricantes chineses comprime margens e repassa cortes ao comprador.</li>
+        <li><b>Inovação de produto.</b> Cell-to-pack, eletrodo seco, anodo de silício e maior densidade reduzem o custo por kWh entregue.</li>
+        <li><b>Política e comércio.</b> Tarifas, subsídios à produção local, cotas de exportação e controles de minerais alteram preços por região, e é por isso que a China é 44% a 56% mais barata que América do Norte e Europa.</li>
+      </ul>
+    </section>
+
+    <section id="peso">
+      <h2><span class="num">08</span>Quanto a bateria pesa no preço do carro</h2>
+      <p>Esta é a pergunta econômica central, e a resposta é <strong>sim, a bateria perde peso, em termos relativos</strong>. Quando custava US$ 1.160/kWh, um pacote de 60 kWh saía por quase US$ 70 mil, mais que o preço de um carro inteiro: a bateria <em>era</em> o carro. A mesma bateria, a US$ 108/kWh, custa cerca de US$ 6,5 mil. Sua fatia no preço do VE caiu de cerca de um terço em 2023 para perto de 28% em 2024, com projeção de 19% até 2030.</p>
+      <p>Mas a média esconde uma diferença importante por segmento. Quanto mais barato o carro, mais a bateria pesa, porque o pacote não encolhe na mesma proporção que o preço:</p>
+      <table class="data">
+        <caption>Peso da bateria por segmento (preços de pacote BNEF 2025; valores derivados)</caption>
+        <thead>
+          <tr><th>Segmento</th><th class="num">Pacote</th><th class="num">Custo da bateria</th><th class="num">Preço do carro</th><th class="num">Bateria / preço</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Compacto (ex.: VW ID.3)</td><td class="num">60 kWh</td><td class="num">US$ 5.940</td><td class="num">~US$ 43 mil</td><td class="num">~14%</td></tr>
+          <tr><td>Médio / SUV (ex.: Tesla Model Y)</td><td class="num">75 kWh</td><td class="num">US$ 7.425</td><td class="num">~US$ 45 mil</td><td class="num">15% a 17%</td></tr>
+          <tr><td>Entrada Brasil (BYD Dolphin Mini)</td><td class="num">38 kWh</td><td class="num">~US$ 3.760</td><td class="num">~US$ 21 mil</td><td class="num">~18%</td></tr>
+          <tr><td>Entrada China (BYD Seagull)</td><td class="num">30 kWh</td><td class="num">~US$ 2.530</td><td class="num">~US$ 7,8 mil</td><td class="num">~32%</td></tr>
+        </tbody>
+      </table>
+      <p>A consequência confirma a intuição de retornos decrescentes: <strong>cada novo corte de preço gera uma economia absoluta cada vez menor sobre o veículo</strong>. Uma queda de 20% no preço da bateria reduz o preço do carro em 3% a 7%, dependendo do segmento. Para a bateria sozinha derrubar o preço do carro em 10% a 15%, o pacote precisaria cair pela metade de novo, o que nenhuma projeção corrente contempla antes da década de 2030. Use o simulador para ver esse efeito na prática:</p>
+
+      <div class="calc" id="calc">
+        <h4>Simulador · Peso da bateria no preço do carro</h4>
+        <p class="sub">Ajuste o tamanho do pacote, o preço por kWh e o custo de referência do carro. Os botões aplicam o preço de cada época.</p>
+        <div class="ctrls">
+          <div class="field">
+            <label>Tamanho do pacote <span class="v"><span id="kwhV">60</span> kWh</span></label>
+            <input type="range" id="kwh" min="20" max="120" step="5" value="60">
+          </div>
+          <div class="field">
+            <label>Preço da bateria <span class="v">US$ <span id="ppkV">108</span>/kWh</span></label>
+            <input type="range" id="ppk" min="60" max="1160" step="2" value="108">
+          </div>
+          <div class="field" style="grid-column:1 / -1">
+            <label>Custo de referência do carro <span class="v">US$ <span id="vehV">23.000</span></span></label>
+            <input type="range" id="veh" min="18000" max="90000" step="1000" value="23000">
+          </div>
+        </div>
+        <div class="presets">
+          <button data-ppk="1160">2010 · US$ 1.160</button>
+          <button data-ppk="384">2015 · US$ 384</button>
+          <button data-ppk="137">2020 · US$ 137</button>
+          <button data-ppk="108">2025 · US$ 108</button>
+          <button data-ppk="80">2030 · US$ 80 (proj.)</button>
+        </div>
+        <div class="barwrap"><div class="fill" id="bar"><span class="lab" id="barLab">28%</span></div></div>
+        <div class="out">
+          <div class="cell"><div class="n" id="packOut">US$ 6.480</div><div class="c">Custo do pacote</div></div>
+          <div class="cell"><div class="n accent" id="shareOut">28%</div><div class="c">Fatia no preço do carro</div></div>
+          <div class="cell"><div class="n" id="cutOut">US$ 1.296</div><div class="c">Economia de um corte de 20%</div></div>
+        </div>
+      </div>
+
+      <h3>A vantagem chinesa que a bateria explica só em parte</h3>
+      <p>O ponto vale para a discussão sobre a vantagem das montadoras chinesas. A diferença de custo de pacote entre China e Europa, US$ 84 contra cerca de US$ 131/kWh em 2025, vale aproximadamente <strong>US$ 2.800 em um pacote de 60 kWh</strong>. A diferença no preço final dos veículos é várias vezes maior. Ou seja, a bateria é real, mas explica no máximo US$ 2 a 3 mil por carro. O restante vem de escala, verticalização, custo de capital e mão de obra, e da guerra de preços doméstica. Mesmo que o preço global da bateria convirja, a vantagem competitiva chinesa no veículo completo permanece.</p>
+      <figure>
+        <div class="chartwrap"><canvas id="shareEvChart"></canvas></div>
+        <figcaption><b>Figura 6.</b> Participação estimada da bateria no custo de um VE ao longo do tempo (%). Valores ilustrativos; a tendência de queda é consensual. Fontes: Goldman Sachs Research, BloombergNEF.</figcaption>
+      </figure>
+      <p>Há, porém, uma ressalva que impede de descartar os próximos cortes como irrelevantes: é justamente abaixo de cerca de US$ 100/kWh que o VE alcança <strong>paridade de preço com o carro a combustão</strong>. Reduções pequenas em valor absoluto podem ter efeito desproporcional sobre a adoção, ao empurrar modelos inteiros para baixo da linha de paridade, e tendem a virar <strong>mais autonomia</strong>, com pacotes maiores, em vez de apenas carros mais baratos.</p>
+    </section>
+
+    <section id="tipos">
+      <h2><span class="num">09</span>A bateria por tipo de eletrificação e durabilidade</h2>
+      <p>O preço da bateria é variável competitiva decisiva apenas nos elétricos puros. Quanto menor o pacote, menor o peso do custo da bateria e maior a importância do resto do sistema:</p>
+      <table class="data">
+        <caption>Papel da bateria por tipo de veículo (custo a US$ 99/kWh; valores derivados)</caption>
+        <thead>
+          <tr><th>Tipo</th><th class="num">Pacote típico</th><th class="num">Custo da bateria</th><th>Peso no preço</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>BEV (100% elétrico)</td><td class="num">50 a 100 kWh</td><td class="num">US$ 5.000 a 9.900</td><td>14% a 35%, conforme o segmento</td></tr>
+          <tr><td>PHEV / eREV (híbrido plug-in)</td><td class="num">8 a 25 kWh</td><td class="num">US$ 800 a 2.500</td><td>~3% a 8%</td></tr>
+          <tr><td>HEV (híbrido, ex.: Prius)</td><td class="num">1 a 2 kWh</td><td class="num">Centenas de US$</td><td>Marginal</td></tr>
+          <tr><td>MHEV (48V)</td><td class="num">0,5 a 1 kWh</td><td class="num">Abaixo de US$ 500</td><td>Marginal</td></tr>
+        </tbody>
+      </table>
+      <p>Isso ajuda a explicar por que montadoras chinesas conseguem vender híbridos plug-in baratos mesmo quando o lítio sobe: nesses veículos a bateria pesa pouco, e o custo relevante está em carregar dois sistemas de propulsão.</p>
+      <h3>Durabilidade e valor residual</h3>
+      <p>Diferente do motor a combustão, a bateria perde capacidade ao longo do tempo, o que afeta autonomia e valor de revenda. Um levantamento de 2024 com 22,7 mil veículos mediu degradação média de <strong>1,8% de capacidade por ano</strong>, ante cerca de 2,3% em medições de 2019, melhora atribuída a melhores químicas e gestão térmica. A perda é maior no primeiro ano e desacelera depois, e a bateria média mantém cerca de <strong>82% da capacidade após oito anos</strong>. As garantias do setor cobrem tipicamente 8 anos ou 160 mil km, com reposição se a capacidade cair abaixo de 70%. O LFP, dominante nos carros chineses e de frota, tolera mais ciclos de carga completa que o NMC, uma vantagem relevante para uso intensivo.</p>
+      <p>Como a bateria responde por 20% a 30% do valor do veículo, sua saúde é o principal fator individual do valor residual de um elétrico, e a maior durabilidade observada nos dados recentes tende a sustentar residuais melhores do que se temia. Ao fim da vida automotiva, o pacote ainda tem valor: um NMC de 75 kWh contém cerca de US$ 2.000 em metais recuperáveis, e os processos atuais recuperam 95% ou mais desses metais, com operadores como Redwood Materials, Umicore e a Brunp, subsidiária da CATL, ganhando escala conforme as primeiras frotas chegam ao fim da vida.</p>
+    </section>
+
+    <section id="projecoes">
+      <h2><span class="num">10</span>Projeções e síntese</h2>
+      <p>O consenso das principais casas aponta para a continuidade da queda, embora em ritmo mais suave. A <strong>BloombergNEF projeta cerca de US$ 80/kWh em 2030</strong>, puxado por inovação tecnológica e ganhos de manufatura, sustentado por quatro frentes ainda ativas: escala e aprendizado, eletrodo seco, anodo de silício e o dimensionamento de pacotes ao uso real. O sódio-íon pode acrescentar uma camada extra de barateamento na faixa de entrada.</p>
+      <table class="data">
+        <caption>Marcos de preço, passado, presente e projeção</caption>
+        <thead>
+          <tr><th>Ano</th><th class="num">Pacote médio (US$/kWh)</th><th>Observação</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2010</td><td class="num">~1.160</td><td>Início da era Nissan Leaf</td></tr>
+          <tr><td>2015</td><td class="num">384</td><td>Escala chinesa decola</td></tr>
+          <tr><td>2017</td><td class="num">221</td><td>Escala do Tesla Model 3</td></tr>
+          <tr><td>2020</td><td class="num">137</td><td>Véspera do choque de lítio</td></tr>
+          <tr><td>2022</td><td class="num">161</td><td>Única alta da série, lítio em disparada</td></tr>
+          <tr><td>2024</td><td class="num">115</td><td>BEVs cruzam US$ 100/kWh</td></tr>
+          <tr><td>2025</td><td class="num">108</td><td>Recorde; ESS vira segmento mais barato</td></tr>
+          <tr><td>2030</td><td class="num">~80</td><td>Projeção BloombergNEF</td></tr>
+        </tbody>
+      </table>
+      <p>A leitura líquida é dupla. Pelo lado do custo do automóvel, a era das grandes quedas de preço de etiqueta puxadas pela bateria está ficando para trás. A queda de US$ 99 para US$ 80/kWh vale apenas cerca de US$ 1.100 a 1.500 por carro de 60 a 80 kWh, ou 3% a 5% do preço de um veículo médio. Daqui em diante, o diferencial competitivo migra para software, eletrônica de potência, integração e escala da montadora. Pelo lado da indústria de baterias, o jogo passa a ser de volume, verticalização e domínio de cadeia, num mercado concentrado na Ásia e cada vez mais sujeito a fatores geopolíticos. E o espaço de barateamento que ainda importa de verdade está nos carros de entrada, onde a bateria segue pesando 25% a 35% do preço.</p>
+    </section>
+
+    <section id="fontes">
+      <h2><span class="num">11</span>Notas e fontes</h2>
+      <div class="sources">
+        <p>Dados quantitativos compilados de levantamentos públicos, com data-base de junho de 2026:</p>
+        <ol>
+          <li>BloombergNEF, <i>2025 Lithium-Ion Battery Price Survey</i>, dez. 2025 (US$ 108/kWh; LFP US$ 81, NMC US$ 128; BEV US$ 99; ESS US$ 70; China US$ 84; América do Norte +44%, Europa +56%; estrutura célula/pacote de 78/22; queda de 93% desde 2010). <a href="https://about.bnef.com/insights/clean-transport/lithium-ion-battery-pack-prices-fall-to-108-per-kilowatt-hour-despite-rising-metal-prices-bloombergnef/" target="_blank" rel="noopener">about.bnef.com</a></li>
+          <li>BloombergNEF, série histórica e projeção (2010 a 2025; 2022 a US$ 161; ~US$ 80/kWh em 2030; curva de aprendizado de ~18%). <a href="https://about.bnef.com/insights/clean-transport/new-record-lows-for-battery-prices/" target="_blank" rel="noopener">about.bnef.com</a></li>
+          <li>Goldman Sachs Research, 2024 (bateria ~1/3 do preço do VE em 2023; 28% em 2024; 19% em 2030). <a href="https://www.goldmansachs.com/insights/articles/electric-vehicle-battery-prices-are-expected-to-fall-almost-50-percent-by-2025" target="_blank" rel="noopener">goldmansachs.com</a></li>
+          <li>SNE Research via CnEVPost, fev. 2026 (ranking 2025; CATL 39,2%; BYD 16,4%; mercado de 1.187 GWh, +31,7%). <a href="https://cnevpost.com/2026/02/04/global-ev-battery-market-share-2025/" target="_blank" rel="noopener">cnevpost.com</a></li>
+          <li>IEA, <i>Global EV Outlook 2026</i> (capacidade fabril &gt;4 TWh; China ~70% dos VEs e &gt;80% das células; ~250 TWh; ~1,2 TWh de baterias) e <i>Global Critical Minerals Outlook 2025</i> (controle chinês do refino e dos materiais ativos). <a href="https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries" target="_blank" rel="noopener">iea.org</a></li>
+          <li>USGS, Shanghai Metal Market e Trading Economics (carbonato de lítio: pico de 2022; fundo de ~US$ 8.300/t em 2025; quase triplicou entre out. 2025 e mai. 2026). <a href="https://tradingeconomics.com/commodity/lithium" target="_blank" rel="noopener">tradingeconomics.com</a></li>
+          <li>Geotab, <i>2024 Battery Degradation</i> e Recharged, 2026 (1,8% ao ano; ~82% após 8 anos; garantia de 8 anos ou 160 mil km; bateria de 20% a 30% do valor do veículo). <a href="https://www.geotab.com/blog/ev-battery-health/" target="_blank" rel="noopener">geotab.com</a></li>
+          <li>Argonne National Laboratory, decomposição de custo célula e pacote. <a href="https://www.anl.gov/sites/www/files/2024-08/EV%20Costs%202024%20for%20GPRA%20reporting%20(August%2019,%202024).pdf" target="_blank" rel="noopener">anl.gov</a></li>
+        </ol>
+        <div class="disclaimer">As figuras com percentuais de composição de custo, fatia no preço e peso por segmento são estimativas ilustrativas, derivadas das fontes acima, e variam por modelo, química e cotação dos metais. Preços em US$/kWh referem-se a médias globais ponderadas por volume. O cálculo de peso da bateria compara custo de componente com preço ao consumidor, que inclui impostos e margem; sobre o custo de produção, o percentual seria maior. Este verbete tem finalidade informativa e não constitui recomendação de investimento.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="rail">
+    <div class="factbox">
+      <h4>Em números</h4>
+      <div class="big">US$ 108/kWh</div>
+      <dl>
+        <dt>Preço médio do pacote (2025)</dt>
+        <dd>Recorde histórico, <b>−8%</b> ante 2024</dd>
+        <dt>Queda desde 2010</dt>
+        <dd>Mais de <b>90%</b> em termos reais</dd>
+        <dt>Pacote para BEV puro</dt>
+        <dd>US$ 99/kWh, <b>2º ano</b> abaixo de US$ 100</dd>
+        <dt>Líder de mercado</dt>
+        <dd><b>CATL</b> (39,2%) e BYD (16,4%)</dd>
+        <dt>Fatia da China</dt>
+        <dd>~70% dos VEs, &gt;80% das células</dd>
+        <dt>Química mais barata</dt>
+        <dd><b>LFP</b>, US$ 81/kWh</dd>
+        <dt>Peso no preço do carro</dt>
+        <dd>14% a 17% (médios), 25% a 35% (entrada)</dd>
+        <dt>Lítio (out. 25 a mai. 26)</dt>
+        <dd><b>Quase triplicou</b></dd>
+        <dt>Projeção 2030</dt>
+        <dd><b>~US$ 80/kWh</b> (BloombergNEF)</dd>
+      </dl>
+    </div>
+  </aside>
+
+</div>
+</div>
+
+<footer class="pg">Verbete enciclopédico · Mercado de baterias para veículos elétricos · Compilado em junho de 2026 a partir de fontes públicas (BloombergNEF, IEA, SNE Research, Goldman Sachs, USGS, Geotab).</footer>
+
+<script>
+(function(){
+  var ink='#1c1b19', soft='#4a4845', faint='#73706b', accent='#1f4e6b', red='#9b2c2c', rule='#dcd8d0';
+  var palette=['#1f4e6b','#9b2c2c','#c98a3a','#5a7d52','#6b5b8a','#3f7e8c','#8a6d3b','#a85a5a','#557a6b','#7a7a7a'];
+  Chart.defaults.font.family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  Chart.defaults.font.size=12;
+  Chart.defaults.color=soft;
+
+  function money(n){return 'US$ '+n.toLocaleString('pt-BR');}
+
+  // Fig 1 - cost breakdown (cells ~78% / pack ~22%)
+  new Chart(document.getElementById('costChart'),{
+    type:'doughnut',
+    data:{labels:['Catodo (material ativo)','Demais materiais e fabricação da célula','Estrutura, BMS, refrigeração e montagem do pacote'],
+      datasets:[{data:[31,47,22],backgroundColor:['#1f4e6b','#3f7e8c','#c98a3a'],borderColor:'#fff',borderWidth:2}]},
+    options:{maintainAspectRatio:false,cutout:'55%',
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:12,font:{size:11.5}}},
+        tooltip:{callbacks:{label:function(c){return c.label+': ~'+c.parsed+'%';}}}}}
+  });
+
+  // Fig 2 - price by chemistry/region/segment
+  new Chart(document.getElementById('chemChart'),{
+    type:'bar',
+    data:{labels:['LFP','NMC','ESS (estac.)','BEV puro','China','Méd. global','Am. Norte','Europa'],
+      datasets:[{data:[81,128,70,99,84,108,121,131],
+        backgroundColor:['#5a7d52','#9b2c2c','#3f7e8c','#1f4e6b','#c98a3a','#73706b','#8a6d3b','#6b5b8a']}]},
+    options:{maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return money(c.parsed.y)+'/kWh';}}}},
+      scales:{y:{title:{display:true,text:'US$/kWh'},grid:{color:rule}},x:{grid:{display:false},ticks:{font:{size:11}}}}}
+  });
+
+  // Fig 3 - lithium price
+  new Chart(document.getElementById('lithiumChart'),{
+    type:'line',
+    data:{labels:['2021','Pico 2022','2023','2024','Fundo 2025','Out 2025','Jan 2026','Mai 2026'],
+      datasets:[{data:[17000,60000,32700,14000,8300,10200,25200,27000],
+        borderColor:red,backgroundColor:'rgba(155,44,44,.08)',fill:true,tension:.3,
+        pointBackgroundColor:red,pointRadius:4,borderWidth:2.5}]},
+    options:{maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return money(c.parsed.y)+'/t';}}}},
+      scales:{y:{title:{display:true,text:'US$/tonelada'},grid:{color:rule},ticks:{callback:function(v){return (v/1000)+'k';}}},x:{grid:{display:false},ticks:{font:{size:10.5}}}}}
+  });
+
+  // Fig 4 - price history + projection
+  new Chart(document.getElementById('priceChart'),{
+    type:'line',
+    data:{labels:['2010','2015','2017','2020','2022','2023','2024','2025','2030*'],
+      datasets:[{label:'Preço do pacote (US$/kWh)',
+        data:[1160,384,221,137,161,139,115,108,80],
+        borderColor:accent,backgroundColor:'rgba(31,78,107,.08)',fill:true,tension:.25,
+        pointBackgroundColor:function(ctx){return ctx.dataIndex===8?red:accent;},
+        pointRadius:function(ctx){return ctx.dataIndex===8?5:3.5;},
+        segment:{borderDash:function(ctx){return ctx.p1DataIndex===8?[6,5]:undefined;}},
+        borderWidth:2.5}]},
+    options:{maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:function(c){return money(c.parsed.y)+'/kWh'+(c.dataIndex===8?' (projeção)':'');}}}},
+      scales:{y:{title:{display:true,text:'US$/kWh'},grid:{color:rule}},x:{grid:{display:false}}}}
+  });
+
+  // Fig 5 - market share
+  new Chart(document.getElementById('shareChart'),{
+    type:'bar',
+    data:{labels:['CATL','BYD','LG Energy','CALB','Gotion','SK On','Panasonic','EVE','Samsung SDI','Svolt'],
+      datasets:[{data:[39.2,16.4,9.2,5.3,4.5,3.7,3.7,2.6,2.4,2.4],
+        backgroundColor:['#9b2c2c','#9b2c2c','#1f4e6b','#9b2c2c','#9b2c2c','#1f4e6b','#5a7d52','#9b2c2c','#1f4e6b','#9b2c2c']}]},
+    options:{maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:function(c){return c.parsed.x+'% do mercado global';}}},
+        subtitle:{display:true,text:'Vermelho: China · Azul: Coreia do Sul · Verde: Japão',color:faint,font:{size:11},padding:{bottom:8}}},
+      scales:{x:{title:{display:true,text:'% das instalações (GWh)'},grid:{color:rule}},y:{grid:{display:false}}}}
+  });
+
+  // Fig 6 - battery share of EV cost
+  new Chart(document.getElementById('shareEvChart'),{
+    type:'line',
+    data:{labels:['2018','2020','2022','2023','2024','2027*','2030*'],
+      datasets:[{data:[35,30,30,33,28,23,19],
+        borderColor:red,backgroundColor:'rgba(155,44,44,.08)',fill:true,tension:.3,
+        pointBackgroundColor:red,pointRadius:4,borderWidth:2.5}]},
+    options:{maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return '~'+c.parsed.y+'% do custo do VE';}}}},
+      scales:{y:{title:{display:true,text:'% do preço do veículo'},grid:{color:rule},suggestedMin:0,suggestedMax:45},x:{grid:{display:false}}}}
+  });
+
+  // Interactive calculator
+  var kwh=document.getElementById('kwh'), ppk=document.getElementById('ppk'), veh=document.getElementById('veh');
+  var kwhV=document.getElementById('kwhV'), ppkV=document.getElementById('ppkV'), vehV=document.getElementById('vehV');
+  var packOut=document.getElementById('packOut'), shareOut=document.getElementById('shareOut'), cutOut=document.getElementById('cutOut');
+  var bar=document.getElementById('bar'), barLab=document.getElementById('barLab');
+
+  function fmt(n){return 'US$ '+Math.round(n).toLocaleString('pt-BR');}
+  function calc(){
+    var k=+kwh.value, p=+ppk.value, v=+veh.value;
+    var pack=k*p;
+    var share=pack/v*100;
+    var cut=pack*0.20;
+    kwhV.textContent=k; ppkV.textContent=p; vehV.textContent=v.toLocaleString('pt-BR');
+    packOut.textContent=fmt(pack);
+    shareOut.textContent=(share>=100?'>100':Math.round(share))+'%';
+    cutOut.textContent=fmt(cut);
+    var w=Math.max(3,Math.min(100,share));
+    bar.style.width=w+'%';
+    barLab.textContent=(share>=100?'>100':Math.round(share))+'%';
+  }
+  [kwh,ppk,veh].forEach(function(el){el.addEventListener('input',calc);});
+  document.querySelectorAll('.presets button').forEach(function(b){
+    b.addEventListener('click',function(){ppk.value=b.getAttribute('data-ppk');calc();});
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
